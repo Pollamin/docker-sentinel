@@ -1,3 +1,3 @@
-module github.com/Shafik23/docker-sentinel
+module github.com/Pollamin/docker-sentinel
 
-go 1.26
+go 1.22

@@ -20,3 +20,7 @@ A single-purpose diagnostic container that clients run inside their private netw
 - `go run .` — serve locally on :8080
 - `docker build -t docker-sentinel .` — build the image
 - `docker compose up` — build and run
+
+## Releases
+
+CI (`.github/workflows/ci.yml`) publishes a multi-arch (amd64/arm64) image to `ghcr.io/pollamin/docker-sentinel` on every push to `main` (`:latest`) and on `v*` tags (`:x.y.z`). Keep the `version` const in `main.go` in sync when tagging a release.
