@@ -1,0 +1,8 @@
+.git
+.github
+.dockerignore
+Dockerfile
+compose.yaml
+README.md
+CLAUDE.md
+*_test.go
