@@ -48,7 +48,8 @@ Example `/egress` response:
   "results": [
     {"target": "https://1.1.1.1", "ok": true, "status": 200, "latency_ms": 481},
     {"target": "https://www.google.com/generate_204", "ok": true, "status": 204, "latency_ms": 172},
-    {"target": "https://api.github.com/zen", "ok": true, "status": 200, "latency_ms": 402}
+    {"target": "https://api.github.com/zen", "ok": true, "status": 200, "latency_ms": 402},
+    {"target": "https://neutron.opendock.com/", "ok": true, "status": 200, "latency_ms": 574}
   ]
 }
 ```
@@ -62,6 +63,7 @@ The default egress targets are chosen to isolate the failure:
 | `https://1.1.1.1` (raw IP, no DNS) | Outbound traffic is blocked entirely |
 | `https://www.google.com/generate_204` | DNS resolution is broken (if `1.1.1.1` succeeds) |
 | `https://api.github.com/zen` | Same, via an independent provider |
+| `https://neutron.opendock.com/` | The Opendock API specifically is blocked (if the others succeed) |
 
 A `403`/`407` status or a TLS certificate error usually means an intercepting proxy or firewall.
 

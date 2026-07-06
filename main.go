@@ -29,6 +29,7 @@ var defaultTargets = []string{
 	"https://1.1.1.1",                     // raw IP: succeeds even when DNS is broken
 	"https://www.google.com/generate_204", // DNS + TLS, high-availability endpoint
 	"https://api.github.com/zen",          // DNS + TLS, independent second provider
+	"https://neutron.opendock.com/",       // Opendock API, the service our clients need to reach
 }
 
 type server struct {
