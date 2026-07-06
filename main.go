@@ -61,7 +61,11 @@ func main() {
 
 	if *check {
 		resp, err := http.Get("http://127.0.0.1:" + port + "/healthz")
-		if err != nil || resp.StatusCode != http.StatusOK {
+		if err != nil {
+			os.Exit(1)
+		}
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
 			os.Exit(1)
 		}
 		return
@@ -75,21 +79,33 @@ func main() {
 				targets = append(targets, t)
 			}
 		}
+		if len(targets) == 0 {
+			log.Fatalf("EGRESS_TARGETS is set (%q) but contains no URLs; unset it to use the defaults", v)
+		}
 	}
+
+	s := newServer(targets)
+	srv := &http.Server{Addr: ":" + port, Handler: s.routes()}
 
 	// As PID 1 in a container, default signal dispositions don't apply;
 	// without this, docker stop hangs for its full grace period.
+	done := make(chan struct{})
 	sigs := make(chan os.Signal, 1)
 	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM)
 	go func() {
 		<-sigs
-		os.Exit(0)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		srv.Shutdown(ctx)
+		close(done)
 	}()
 
-	s := newServer(targets)
 	log.Printf("docker-sentinel %s listening on :%s, egress targets: %s",
 		version, port, strings.Join(targets, ", "))
-	log.Fatal(http.ListenAndServe(":"+port, s.routes()))
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatal(err)
+	}
+	<-done
 }
 
 func envOr(key, fallback string) string {
