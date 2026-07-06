@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docker-sentinel</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #1a1a1a; background: #fff; }
+  h1 { font-size: 1.3rem; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  .fail { color: #cf222e; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+  td.err { color: #cf222e; font-size: 0.8rem; word-break: break-all; }
+  button { padding: 6px 16px; cursor: pointer; }
+  .muted { color: #666; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+<h1>docker-sentinel</h1>
+
+<div class="card">
+  <strong>Ingress</strong>
+  <p class="ok">&#10003; Working — this page was served from inside the container.</p>
+</div>
+
+<div class="card">
+  <strong>Egress</strong>
+  <p id="summary" class="muted">Running…</p>
+  <table id="results" hidden>
+    <thead><tr><th>Target</th><th>Result</th><th>Latency</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p><button id="rerun" onclick="run()">Re-run</button></p>
+</div>
+
+<p class="muted" id="meta"></p>
+
+<script>
+async function run() {
+  const summary = document.getElementById('summary');
+  const table = document.getElementById('results');
+  const btn = document.getElementById('rerun');
+  btn.disabled = true;
+  summary.textContent = 'Running…';
+  summary.className = 'muted';
+  try {
+    const resp = await fetch('/egress');
+    const data = await resp.json();
+    summary.textContent = data.ok
+      ? '✓ Working — all targets reachable.'
+      : '✗ Failing — some targets unreachable.';
+    summary.className = data.ok ? 'ok' : 'fail';
+    const tbody = table.querySelector('tbody');
+    tbody.innerHTML = '';
+    for (const r of data.results) {
+      const row = tbody.insertRow();
+      row.insertCell().textContent = r.target;
+      const status = row.insertCell();
+      status.textContent = r.ok ? '✓ ' + r.status : '✗ ' + (r.error || r.status);
+      status.className = r.ok ? 'ok' : 'err';
+      row.insertCell().textContent = r.latency_ms + ' ms';
+    }
+    table.hidden = false;
+    document.getElementById('meta').textContent =
+      'container ' + data.hostname + ' · v' + data.version + ' · up ' + data.uptime_seconds + 's';
+  } catch (err) {
+    summary.textContent = '✗ Could not reach /egress: ' + err;
+    summary.className = 'fail';
+  }
+  btn.disabled = false;
+}
+run();
+</script>
+</body>
+</html>
