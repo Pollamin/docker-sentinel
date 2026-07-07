@@ -7,7 +7,7 @@ A tiny (~7 MB, `FROM scratch`) container you drop inside a private network to an
 - **Ingress** — serves an HTTP status page on port 8080. If you can load it, traffic reaches the container.
 - **Egress** — probes a few public HTTPS endpoints from inside the container and reports which are reachable.
 
-Typical use: hand it to a customer/partner hosting software inside their VPN, have them run it, and look at one page together instead of debugging firewalls blind.
+Typical use: hand it to a customer/partner hosting software inside their VPN, have them run it, and look at one page together instead of debugging firewalls blind. There's a ready-made handout in [CLIENT-GUIDE.md](CLIENT-GUIDE.md).
 
 ## Quick start
 
@@ -84,7 +84,7 @@ docker run --rm -p 8080:8080 -e EGRESS_TARGETS=https://api.example.com/health do
 
 ## Security notes
 
-- Intended for **trusted internal networks**. Don't expose it to the public internet: anyone who can reach the page can trigger the (fixed, operator-chosen) egress probes and read the diagnostic output.
+- Anyone who can reach the page can trigger the (fixed, operator-chosen) egress probes and read the diagnostic output. Keep it on **trusted internal networks** — except when the point is testing public reachability ([CLIENT-GUIDE.md](CLIENT-GUIDE.md)): then expose it only for the duration of the test and take it down afterwards.
 - The image is built `FROM scratch` and runs as a non-root user: it contains a single static binary and a CA bundle — no shell, no package manager.
 - The probes are plain HTTPS `GET`s; nothing is sent beyond the request itself, and nothing is collected.
 
